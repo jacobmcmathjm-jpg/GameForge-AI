@@ -1,6 +1,6 @@
 # Classroom studio 7.2
 
-This standalone companion shares the original V7 bell worker. The WPF desktop app and the V6 project remain unchanged. Use trusted local copies of NightRegister-Unity-06 and Blender. No cloud accounts, downloads or third-party Python modules are required during processing.
+This standalone companion shares the original V7 bell worker. The WPF desktop app and the V6 project remain unchanged. Use trusted local copies of NightRegister-Unity-06 and Blender. Install Pillow once for V7.25 using py -3 -m pip install "Pillow>=10,<14". Read QUALITY.md before running. No network calls or paid services are used during generation.
 
 ## Windows
 
@@ -27,7 +27,7 @@ Open the generated Unity folder with Unity Hub using editor 6000.5.5f1 and Built
 
 The planner reuses V6 History 101 shell, teaching furniture and nine Poly Haven maps. It rearranges desks and chairs, adds notebooks and pencils and attaches the V7 bell. No changes are made to V6. For the layout gate, a 10 cm grid tests a quarter-metre clearance to selected floor furniture from the doorway and reachability near chairs and teacher desk. It cannot prove every seated pose or wall attachment. The export gate checks finite vertex data, material and index bounds, relative texture links, preview framing file markers and equality of triangle totals between the GLB and Unity transfer. This does not certify appearance or a Unity build.
 
-Memory is checked before stages. Below 2 GiB available RAM, the worker waits up to roughly five minutes then stops. Below 3 GiB free NVIDIA memory it selects CPU. Telemetry is sampled between stages and every five seconds during classroom rendering. GPU reporting uses nvidia-smi when installed in the standard location. Unknown readings do not prove availability. OptiX and CUDA discovery runs in Blender. Failed render or technical validation gets one CPU retry using a new folder. Invalid prompts, impossible plans, input failures or repeated errors stop the queue. Resume starts a failed room again, retaining completed jobs with matching fingerprints. There is no automatic aesthetic scoring, online generation, phone control or guaranteed multi-day uptime.
+Memory is checked before stages. Below 2 GiB available RAM, the worker waits up to roughly five minutes then stops. Below 3 GiB free NVIDIA memory it selects CPU. Telemetry is sampled between stages and every five seconds during classroom rendering. GPU reporting uses nvidia-smi when installed in the standard location. Unknown readings do not prove availability. OptiX and CUDA discovery runs in Blender. Failed render or technical validation gets up to two CPU retries using a new folder. Invalid prompts, impossible plans, input failures or repeated errors stop the queue. Resume starts a failed room again, retaining completed jobs with matching fingerprints. There is no automatic aesthetic scoring, online generation, phone control or guaranteed multi-day uptime.
 
 Poly Haven assets, CC0
 https://polyhaven.com/a/wood_table_001
