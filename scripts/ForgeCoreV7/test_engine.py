@@ -40,12 +40,12 @@ class QueueTests(unittest.TestCase):
             delay.assert_called_once_with(5)
     def test_failure_limit(self):
         out=self.folder/'queue'
-        with patch.object(engine,'run'),patch.object(engine,'launch',side_effect=RuntimeError('forced')) as launch,patch.object(engine,'wait_ready',side_effect=['auto','auto','cpu']):
+        with patch.object(engine,'run'),patch.object(engine,'launch',side_effect=RuntimeError('forced')) as launch,patch.object(engine,'wait_ready',side_effect=['auto','auto','cpu','cpu']):
             (out/'bell').mkdir(parents=True)
             (out/'bell/Bell.glb').write_bytes(b'test')
             engine.write(out/'queue.json',dict(format=71,project=str(project),briefs=['classroom 8']))
             with self.assertRaisesRegex(RuntimeError,'forced'):engine.queue(project,out,Path(sys.executable),[])
-            self.assertEqual([c.args[-1] for c in launch.call_args_list],['auto','cpu'])
+            self.assertEqual([c.args[-1] for c in launch.call_args_list],['auto','cpu','cpu'])
             self.assertFalse((out/'job-000.json').exists())
             self.assertEqual(json.loads((out/'status.json').read_bytes())['stage'],'stopped')
 if __name__=='__main__':unittest.main()
