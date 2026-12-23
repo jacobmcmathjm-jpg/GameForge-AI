@@ -101,6 +101,7 @@ public static class BuildRoom {
         cam.transform.position=new Vector3(6.6f,1.59f,6.8f);cam.transform.LookAt(new Vector3(1.78f,1.18f,3.4f));
         cam.fieldOfView=57;cam.nearClipPlane=.035f;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=Color.black;
         cam.gameObject.AddComponent<AudioListener>();
+        cam.gameObject.AddComponent<FrameEvidence>().candidate=File.ReadAllText(Input+"Candidate.txt").Trim();
         string path=folder+"/History.unity";
         AssetDatabase.SaveAssets();
         if(!EditorSceneManager.SaveScene(scene,path))throw new IOException(path);
