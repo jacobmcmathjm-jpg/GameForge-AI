@@ -163,3 +163,14 @@ if mode=='auto':
 s.render.filepath=os.path.abspath('Classroom.png')
 op.render.render(write_still=True)
 Path('render.json').write_text(json.dumps(dict(selected=device,objects=len(meshes),materials=len(materials))))
+
+# Fixed secondary views from the same furnished scene. Never relight for QA.
+for view,position,target,lens in [
+    ('Desks',(3.55,-2.78,1.33),(2.47,-1.62,.78),39),
+    ('Exit',(2.1,-3.17,1.57),(4.8,-7.84,1.63),27)
+]:
+    s.camera.location=position
+    s.camera.data.lens=lens
+    aim(s.camera,target)
+    s.render.filepath=os.path.abspath(view+'.png')
+    op.render.render(write_still=True)
