@@ -3,6 +3,7 @@ import argparse,contextlib,datetime,os,json,shutil,subprocess,time,sys,struct,te
 from pathlib import Path
 from trial import digest,inventory,inspect_glb,lock,write,run
 from classroom import plan,prompt
+import quality
 try:
     import psutil
 except ImportError:
@@ -100,7 +101,11 @@ def bundle(folder):
     (unity/'Packages/manifest.json').write_text(json.dumps({'dependencies':{'com.unity.modules.'+k:'1.0.0' for k in ['audio','imageconversion','jsonserialize']}}))
     (unity/'ProjectSettings/ProjectVersion.txt').write_text('m_EditorVersion: 6000.5.5f1\n')
     (unity/'Assets/RoomSource/Lighting.txt').write_text(json.loads((folder/'plan.json').read_bytes())['light'])
-    write(folder/'quality.json',validate(folder))
+    shutil.copyfile(HERE/'FrameEvidence.cs',unity/'Assets/FrameEvidence.cs')
+    result=quality.inspect(folder,validate(folder))
+    result['candidate']=quality.fingerprint(folder)
+    (unity/'Assets/RoomSource/Candidate.txt').write_text(result['candidate'])
+    write(folder/'quality.json',result)
 
 def launch(root,folder,exe,project,device):
     args=[str(exe),'-b','--factory-startup','--disable-autoexec','-t','6','--python-exit-code','1','-P',str(HERE/'furnish.py'),'--',str(project),device]
@@ -138,7 +143,7 @@ def queue(project,root,exe,briefs,device='auto'):
         for text in briefs:prompt(text)
         write(q,dict(format=71,project=str(project),briefs=briefs))
         try:
-            config=dict(inputs=inventory(project),scripts={name:digest(HERE/name) for name in ['engine.py','trial.py','bell.py','furnish.py','classroom.py','BuildRoom.cs']},blender=digest(exe),device=device)
+            config=dict(inputs=inventory(project),scripts={name:digest(HERE/name) for name in ['engine.py','trial.py','bell.py','furnish.py','classroom.py','BuildRoom.cs','FrameEvidence.cs','quality.py','standard.json','release.py']},blender=digest(exe),device=device)
             selected=wait_ready(root,device)
             report(root,'bell')
             run(project,root/'bell',exe,selected,None)
@@ -151,7 +156,7 @@ def queue(project,root,exe,briefs,device='auto'):
                     if candidate.parent!=root:raise ValueError('Unexpected output location')
                     if old['config']==config and old['brief']==text and old['files'] and old['files']==hashes(candidate):
                         report(root,'verified',job=i);continue
-                for attempt in range(2):
+                for attempt in range(3):
                     selection=wait_ready(root,device if attempt==0 else 'cpu')
                     folder=Path(tempfile.mkdtemp(prefix='room-%03d-'%i,dir=root))
                     report(root,'planning',job=i,brief=text,attempt=attempt+1,folder=folder.name)
@@ -162,12 +167,13 @@ def queue(project,root,exe,briefs,device='auto'):
                         bundle(folder)
                         if inventory(project)!=config['inputs']:raise ValueError('Inputs changed during assembly')
                         write(record,dict(config=config,folder=folder.name,brief=text,files=hashes(folder)))
-                        report(root,'accepted-technical',job=i,folder=folder.name)
+                        report(root,'awaiting-review',job=i,folder=folder.name)
                         break
                     except (ValueError,RuntimeError,TimeoutError,OSError,struct.error) as e:
                         report(root,'attempt-failed',job=i,error=str(e))
-                        if attempt:raise
-            report(root,'complete',jobs=len(briefs))
+                        write(folder/'rejected.json',dict(reason=str(e),attempt=attempt+1,release='blocked'))
+                        if attempt==2:raise
+            report(root,'complete',jobs=len(briefs),release='held for review')
         except BaseException as e:
             report(root,'stopped',error=repr(e));raise
 
